@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Paisa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Paisa">
+    <meta name="description" content="Paisa - Personal Finance Tracker. Track income, expenses and manage your money offline.">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a0a0a'/%3E%3Ctext x='90' y='115' font-size='80' text-anchor='middle' font-family='sans-serif'%3E₹%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' font-family='sans-serif' fill='%2310b981'%3E₹%3C/text%3E%3C/svg%3E">
+    <title>Paisa - Personal Finance</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Base Variables */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --border-radius: 16px;
+            --card-radius: 20px;
+            --button-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* === VARIANT 1: MINIMAL DARK FINTECH === */
+        [data-theme="minimal"] {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --bg-elevated: #222222;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --accent-primary: #10b981;
+            --accent-secondary: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --income-color: #10b981;
+            --expense-color: #ef4444;
+            --border-color: #2a2a2a;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        /* === VARIANT 2: NEON ACCENT MODERN === */
+        [data-theme="neon"] {
+            --bg-primary: #050508;
+            --bg-secondary: #0a0a12;
+            --bg-card: #10101a;
+            --bg-elevated: #161622;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b8;
+            --text-muted: #606080;
+            --accent-primary: #00f5d4;
+            --accent-secondary: #ff006e;
+            --accent-gradient: linear-gradient(135deg, #00f5d4 0%, #00c9a7 100%);
+            --income-color: #00f5d4;
+            --expense-color: #ff006e;
+            --border-color: #1e1e3a;
+            --shadow: 0 4px 20px rgba(0, 245, 212, 0.15);
+            --shadow-lg: 0 8px 32px rgba(0, 245, 212, 0.2);
+        }
+
+        /* === VARIANT 3: GLASSMORPHISM === */
+        [data-theme="glass"] {
+            --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --bg-secondary: rgba(255, 255, 255, 0.05);
+            --bg-card: rgba(255, 255, 255, 0.08);
+            --bg-elevated: rgba(255, 255, 255, 0.12);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --accent-primary: #e94560;
+            --accent-secondary: #533483;
+            --accent-gradient: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            --income-color: #00d9ff;
+            --expense-color: #e94560;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        /* === VARIANT 4: CLEAN CORPORATE === */
+        [data-theme="corporate"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --bg-elevated: #475569;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #06b6d4;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --income-color: #22c55e;
+            --expense-color: #ef4444;
+            --border-color: #475569;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        [data-theme="glass"] body {
+            background: var(--bg-primary) fixed;
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 90px;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-primary);
+            backdrop-filter: blur(20px);
+        }
+
+        [data-theme="glass"] .header {
+            background: rgba(26, 26, 46, 0.8);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 18px;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-elevated);
+            transform: scale(1.05);
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            width: 90%;
+            max-width: 360px;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+            display: none;
+        }
+
+        .theme-switcher.active {
+            display: block;
+        }
+
+        .theme-switcher h3 {
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .theme-option {
+            padding: 16px;
+            border-radius: var(--button-radius);
+            border: 2px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .theme-option.active {
+            border-color: var(--accent-primary);
+        }
+
+        .theme-option:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .theme-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Balance Card */
+        .balance-section {
+            padding: 10px 20px 20px;
+        }
+
+        .balance-card {
+            background: var(--accent-gradient);
+            border-radius: var(--card-radius);
+            padding: 28px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .balance-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* Accounts Section */
+        .section {
+            padding: 16px 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .see-all {
+            font-size: 13px;
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .accounts-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .accounts-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .account-card {
+            min-width: 140px;
+            background: var(--bg-card);
+            border-radius: var(--card-radius);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .account-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .account-card.active {
+            border-color: var(--accent-primary);
+            background: var(--bg-elevated);
+        }
+
+        .account-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .account-icon.cash { background: rgba(16, 185, 129, 0.15); }
+        .account-icon.bank { background: rgba(59, 130, 246, 0.15); }
+        .account-icon.upi { background: rgba(139, 92, 246, 0.15); }
+        .account-icon.credit { background: rgba(239, 68, 68, 0.15); }
+
+        .account-name {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .account-balance {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 0 20px 20px;
+        }
+
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .quick-action-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: var(--transition);
+        }
+
+        .quick-action:hover .quick-action-icon {
+            background: var(--bg-elevated);
+            transform: scale(1.05);
+        }
+
+        .quick-action-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Charts Section */
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--card-radius);
+            padding: 20px;
+            margin: 0 20px 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-tab {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chart-tab.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 200px;
+        }
+
+        /* Transactions */
+        .transaction-list {
+            padding: 0 20px;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .transaction-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .transaction-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+        }
+
+        .transaction-amount {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .transaction-amount.income {
+            color: var(--income-color);
+        }
+
+        .transaction-amount.expense {
+            color: var(--expense-color);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px;
+            z-index: 100;
+        }
+
+        [data-theme="glass"] .bottom-nav {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 11px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--accent-primary);
+        }
+
+        .nav-item i {
+            font-size: 22px;
+        }
+
+        /* Floating Add Button */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            border: none;
+            color: white;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            z-index: 99;
+        }
+
+        .fab:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+        }
+
+        .modal.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: var(--card-radius) var(--card-radius) 0 0;
+            margin-top: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--button-radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .amount-input-wrapper {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .amount-input {
+            padding-left: 40px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        /* Transaction Type Toggle */
+        .type-toggle {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: var(--button-radius);
+        }
+
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .type-btn.active.income {
+            background: var(--income-color);
+            color: white;
+        }
+
+        .type-btn.active.expense {
+            background: var(--expense-color);
+            color: white;
+        }
+
+        /* Category Grid */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 8px;
+            border-radius: var(--button-radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-item:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .category-item.active {
+            border-color: var(--accent-primary);
+            background: var(--bg-elevated);
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .category-name {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* Submit Button */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--button-radius);
+            border: none;
+            background: var(--accent-gradient);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--button-radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 12px;
+        }
+
+        /* Filters */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .filter-chip.active {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Analytics Page */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px 20px;
+        }
+
+        .analytics-card {
+            background: var(--bg-card);
+            border-radius: var(--card-radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .analytics-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .analytics-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .analytics-change {
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .analytics-change.positive {
+            color: var(--income-color);
+        }
+
+        .analytics-change.negative {
+            color: var(--expense-color);
+        }
+
+        /* Settings Page */
+        .settings-list {
+            padding: 0 20px;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .settings-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .settings-content {
+            flex: 1;
+        }
+
+        .settings-title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .settings-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .settings-arrow {
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Date Filter */
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 20px 16px;
+        }
+
+        .date-input {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: var(--button-radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        /* Search */
+        .search-bar {
+            padding: 0 20px 16px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border-radius: var(--button-radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+
+        /* Backup/Restore */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-label {
+            display: block;
+            padding: 40px 20px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--card-radius);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .file-label:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .file-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: 14px 24px;
+            border-radius: var(--button-radius);
+            font-size: 14px;
+            z-index: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .balance-amount {
+                font-size: 28px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+            
+            .quick-action-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+            }
+            
+            .category-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Neon theme specific */
+        [data-theme="neon"] .balance-card {
+            box-shadow: 0 0 40px rgba(0, 245, 212, 0.3);
+        }
+
+        [data-theme="neon"] .fab {
+            box-shadow: 0 0 30px rgba(0, 245, 212, 0.5);
+        }
+
+        /* Glass theme specific */
+        [data-theme="glass"] .balance-card,
+        [data-theme="glass"] .account-card,
+        [data-theme="glass"] .chart-container,
+        [data-theme="glass"] .transaction-item {
+            backdrop-filter: blur(10px);
+        }
+
+        /* Loading State */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-elevated) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">Paisa</div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="app.toggleThemeSwitcher()" title="Change Theme">
+                    🎨
+                </button>
+                <button class="icon-btn" onclick="app.showPage('settings')" title="Settings">
+                    ⚙️
+                </button>
+            </div>
+        </header>
+
+        <!-- HOME PAGE -->
+        <div id="page-home" class="page active">
+            <!-- Balance Card -->
+            <section class="balance-section">
+                <div class="balance-card">
+                    <div class="balance-label">Total Balance</div>
+                    <div class="balance-amount" id="total-balance">₹0.00</div>
+                    <div class="balance-stats">
+                        <div class="stat-item">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-info">
+                                <span class="stat-label">Income</span>
+                                <span class="stat-value" id="monthly-income">₹0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">📉</div>
+                            <div class="stat-info">
+                                <span class="stat-label">Expense</span>
+                                <span class="stat-value" id="monthly-expense">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accounts -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">My Accounts</h2>
+                    <a href="#" class="see-all" onclick="app.showPage('accounts')">See All</a>
+                </div>
+                <div class="accounts-scroll" id="accounts-list">
+                    <!-- Accounts injected here -->
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="quick-actions">
+                <div class="quick-action" onclick="app.openTransactionModal('income')">
+                    <div class="quick-action-icon" style="color: var(--income-color);">⬇️</div>
+                    <span class="quick-action-label">Income</span>
+                </div>
+                <div class="quick-action" onclick="app.openTransactionModal('expense')">
+                    <div class="quick-action-icon" style="color: var(--expense-color);">⬆️</div>
+                    <span class="quick-action-label">Expense</span>
+                </div>
+                <div class="quick-action" onclick="app.showPage('analytics')">
+                    <div class="quick-action-icon" style="color: var(--accent-primary);">📊</div>
+                    <span class="quick-action-label">Analytics</span>
+                </div>
+                <div class="quick-action" onclick="app.showPage('transactions')">
+                    <div class="quick-action-icon" style="color: var(--accent-secondary);">📋</div>
+                    <span class="quick-action-label">History</span>
+                </div>
+            </section>
+
+            <!-- Spending Chart -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Spending Insights</h2>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" onclick="app.switchChart('pie')">Category</button>
+                            <button class="chart-tab" onclick="app.switchChart('bar')">Trend</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="spendingChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Transactions -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Transactions</h2>
+                    <a href="#" class="see-all" onclick="app.showPage('transactions')">View All</a>
+                </div>
+                <div class="transaction-list" id="recent-transactions">
+                    <!-- Transactions injected here -->
+                </div>
+            </section>
+        </div>
+
+        <!-- TRANSACTIONS PAGE -->
+        <div id="page-transactions" class="page">
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">All Transactions</h2>
+                </div>
+            </section>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="transaction-search" placeholder="Search transactions..." oninput="app.filterTransactions()">
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <button class="filter-chip active" onclick="app.setTransactionFilter('all')">All</button>
+                <button class="filter-chip" onclick="app.setTransactionFilter('income')">Income</button>
+                <button class="filter-chip" onclick="app.setTransactionFilter('expense')">Expense</button>
+            </div>
+
+            <!-- Date Range -->
+            <div class="date-range">
+                <input type="date" class="date-input" id="date-from" onchange="app.filterTransactions()">
+                <span>to</span>
+                <input type="date" class="date-input" id="date-to" onchange="app.filterTransactions()">
+            </div>
+
+            <div class="transaction-list" id="all-transactions">
+                <!-- All transactions injected here -->
+            </div>
+        </div>
+
+        <!-- ANALYTICS PAGE -->
+        <div id="page-analytics" class="page">
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Financial Analytics</h2>
+                </div>
+            </section>
+
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <div class="analytics-value" id="analytics-income" style="color: var(--income-color);">₹0</div>
+                    <div class="analytics-label">Total Income</div>
+                    <div class="analytics-change positive">+12% vs last month</div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-value" id="analytics-expense" style="color: var(--expense-color);">₹0</div>
+                    <div class="analytics-label">Total Expense</div>
+                    <div class="analytics-change negative">+8% vs last month</div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-value" id="analytics-savings">₹0</div>
+                    <div class="analytics-label">Net Savings</div>
+                    <div class="analytics-change positive">+5% vs last month</div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-value" id="analytics-transactions">0</div>
+                    <div class="analytics-label">Transactions</div>
+                    <div class="analytics-change positive">+23 vs last month</div>
+                </div>
+            </div>
+
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Monthly Trend</h2>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-wrapper" style="height: 250px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Top Categories</h2>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-wrapper" style="height: 200px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ACCOUNTS PAGE -->
+        <div id="page-accounts" class="page">
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Manage Accounts</h2>
+                </div>
+            </section>
+
+            <div class="transaction-list" id="accounts-detail">
+                <!-- Account details injected here -->
+            </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings" class="page">
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Settings</h2>
+                </div>
+            </section>
+
+            <div class="settings-list">
+                <div class="settings-item" onclick="app.toggleThemeSwitcher()">
+                    <div class="settings-icon">🎨</div>
+                    <div class="settings-content">
+                        <div class="settings-title">Appearance</div>
+                        <div class="settings-subtitle">Change theme style</div>
+                    </div>
+                    <span class="settings-arrow">›</span>
+                </div>
+
+                <div class="settings-item" onclick="app.exportData()">
+                    <div class="settings-icon">💾</div>
+                    <div class="settings-content">
+                        <div class="settings-title">Backup Data</div>
+                        <div class="settings-subtitle">Export to JSON file</div>
+                    </div>
+                    <span class="settings-arrow">›</span>
+                </div>
+
+                <div class="settings-item" onclick="app.showImportModal()">
+                    <div class="settings-icon">📥</div>
+                    <div class="settings-content">
+                        <div class="settings-title">Restore Data</div>
+                        <div class="settings-subtitle">Import from JSON file</div>
+                    </div>
+                    <span class="settings-arrow">›</span>
+                </div>
+
+                <div class="settings-item" onclick="app.clearAllData()">
+                    <div class="settings-icon">🗑️</div>
+                    <div class="settings-content">
+                        <div class="settings-title">Clear All Data</div>
+                        <div class="settings-subtitle">Delete all transactions</div>
+                    </div>
+                    <span class="settings-arrow">›</span>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-icon">ℹ️</div>
+                    <div class="settings-content">
+                        <div class="settings-title">About Paisa</div>
+                        <div class="settings-subtitle">Version 1.0.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a class="nav-item active" onclick="app.showPage('home')" data-page="home">
+                <span>🏠</span>
+                <span>Home</span>
+            </a>
+            <a class="nav-item" onclick="app.showPage('transactions')" data-page="transactions">
+                <span>📋</span>
+                <span>History</span>
+            </a>
+            <div style="width: 60px;"></div> <!-- Spacer for FAB -->
+            <a class="nav-item" onclick="app.showPage('analytics')" data-page="analytics">
+                <span>📊</span>
+                <span>Stats</span>
+            </a>
+            <a class="nav-item" onclick="app.showPage('settings')" data-page="settings">
+                <span>⚙️</span>
+                <span>More</span>
+            </a>
+        </nav>
+
+        <!-- Floating Add Button -->
+        <button class="fab" onclick="app.openTransactionModal()">+</button>
+
+        <!-- Theme Switcher Modal -->
+        <div class="overlay" id="theme-overlay" onclick="app.toggleThemeSwitcher()"></div>
+        <div class="theme-switcher" id="theme-switcher">
+            <h3>Choose Theme</h3>
+            <div class="theme-options">
+                <div class="theme-option active" onclick="app.setTheme('minimal')">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #10b981, #3b82f6);"></div>
+                    <div>Minimal</div>
+                </div>
+                <div class="theme-option" onclick="app.setTheme('neon')">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #00f5d4, #ff006e);"></div>
+                    <div>Neon</div>
+                </div>
+                <div class="theme-option" onclick="app.setTheme('glass')">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #e94560, #533483);"></div>
+                    <div>Glass</div>
+                </div>
+                <div class="theme-option" onclick="app.setTheme('corporate')">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #3b82f6, #06b6d4);"></div>
+                    <div>Corporate</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Transaction Modal -->
+        <div class="modal" id="transaction-modal">
+            <div class="modal-overlay" onclick="app.closeTransactionModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Add Transaction</h3>
+                    <button class="modal-close" onclick="app.closeTransactionModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="transaction-form" onsubmit="app.saveTransaction(event)">
+                        <!-- Type Toggle -->
+                        <div class="form-group">
+                            <div class="type-toggle">
+                                <button type="button" class="type-btn income" onclick="app.setTransactionType('income')">Income</button>
+                                <button type="button" class="type-btn expense active" onclick="app.setTransactionType('expense')">Expense</button>
+                            </div>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <div class="amount-input-wrapper">
+                                <span class="currency-symbol">₹</span>
+                                <input type="number" class="form-input amount-input" id="transaction-amount" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-input" id="transaction-desc" placeholder="What was this for?" required>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <div class="category-grid" id="category-grid">
+                                <!-- Categories injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Account -->
+                        <div class="form-group">
+                            <label class="form-label">Account</label>
+                            <select class="form-select" id="transaction-account">
+                                <!-- Accounts injected here -->
+                            </select>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="transaction-date" required>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Save Transaction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Modal -->
+        <div class="modal" id="import-modal">
+            <div class="modal-overlay" onclick="app.closeImportModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Restore Data</h3>
+                    <button class="modal-close" onclick="app.closeImportModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="file-input-wrapper">
+                        <input type="file" class="file-input" id="import-file" accept=".json" onchange="app.importData(this)">
+                        <label class="file-label" for="import-file">
+                            <div class="file-icon">📁</div>
+                            <div>Tap to select JSON file</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">All existing data will be replaced</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // Paisa Finance App
+        const app = {
+            data: {
+                transactions: [],
+                accounts: [
+                    { id: 'cash', name: 'Cash', icon: '💵', color: '#10b981', balance: 0 },
+                    { id: 'bank', name: 'Bank Account', icon: '🏦', color: '#3b82f6', balance: 0 },
+                    { id: 'upi', name: 'UPI', icon: '📱', color: '#8b5cf6', balance: 0 },
+                    { id: 'credit', name: 'Credit Card', icon: '💳', color: '#ef4444', balance: 0 }
+                ],
+                categories: {
+                    income: [
+                        { id: 'salary', name: 'Salary', icon: '💰' },
+                        { id: 'freelance', name: 'Freelance', icon: '💻' },
+                        { id: 'investment', name: 'Investment', icon: '📈' },
+                        { id: 'gift', name: 'Gift', icon: '🎁' },
+                        { id: 'other-income', name: 'Other', icon: '💵' }
+                    ],
+                    expense: [
+                        { id: 'food', name: 'Food', icon: '🍔' },
+                        { id: 'travel', name: 'Travel', icon: '🚗' },
+                        { id: 'shopping', name: 'Shopping', icon: '🛍️' },
+                        { id: 'bills', name: 'Bills', icon: '📄' },
+                        { id: 'entertainment', name: 'Entertainment', icon: '🎬' },
+                        { id: 'health', name: 'Health', icon: '🏥' },
+                        { id: 'education', name: 'Education', icon: '📚' },
+                        { id: 'other-expense', name: 'Other', icon: '💸' }
+                    ]
+                },
+                currentTheme: 'minimal',
+                transactionType: 'expense',
+                selectedCategory: null,
+                transactionFilter: 'all',
+                charts: {}
+            },
+
+            init() {
+                this.loadData();
+                this.loadTheme();
+                this.setDefaultDates();
+                this.renderAccounts();
+                this.renderTransactions();
+                this.updateDashboard();
+                this.initCharts();
+                this.renderCategoryGrid();
+                this.renderAccountSelect();
+            },
+
+            // Data Management
+            loadData() {
+                const saved = localStorage.getItem('paisa_data');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        this.data.transactions = parsed.transactions || [];
+                        if (parsed.accounts) {
+                            this.data.accounts = parsed.accounts;
+                        }
+                    } catch (e) {
+                        console.error('Error loading data:', e);
+                    }
+                }
+            },
+
+            saveData() {
+                const dataToSave = {
+                    transactions: this.data.transactions,
+                    accounts: this.data.accounts
+                };
+                localStorage.setItem('paisa_data', JSON.stringify(dataToSave));
+            },
+
+            exportData() {
+                const dataStr = JSON.stringify({
+                    transactions: this.data.transactions,
+                    accounts: this.data.accounts,
+                    exportDate: new Date().toISOString()
+                }, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `paisa-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Backup downloaded successfully');
+            },
+
+            importData(input) {
+                const file = input.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.transactions) {
+                            this.data.transactions = data.transactions;
+                        }
+                        if (data.accounts) {
+                            this.data.accounts = data.accounts;
+                        }
+                        this.saveData();
+                        this.init();
+                        this.closeImportModal();
+                        this.showToast('Data restored successfully');
+                    } catch (err) {
+                        this.showToast('Invalid file format');
+                    }
+                };
+                reader.readAsText(file);
+            },
+
+            clearAllData() {
+                if (confirm('Are you sure? This will delete all your data.')) {
+                    this.data.transactions = [];
+                    this.data.accounts.forEach(acc => acc.balance = 0);
+                    this.saveData();
+                    this.init();
+                    this.showToast('All data cleared');
+                }
+            },
+
+            // Theme Management
+            loadTheme() {
+                const saved = localStorage.getItem('paisa_theme');
+                if (saved) {
+                    this.setTheme(saved, false);
+                }
+            },
+
+            setTheme(theme, save = true) {
+                this.data.currentTheme = theme;
+                document.documentElement.setAttribute('data-theme', theme);
+                
+                // Update active state in theme switcher
+                document.querySelectorAll('.theme-option').forEach((el, i) => {
+                    el.classList.toggle('active', 
+                        (theme === 'minimal' && i === 0) ||
+                        (theme === 'neon' && i === 1) ||
+                        (theme === 'glass' && i === 2) ||
+                        (theme === 'corporate' && i === 3)
+                    );
+                });
+
+                if (save) {
+                    localStorage.setItem('paisa_theme', theme);
+                    this.showToast(`${theme.charAt(0).toUpperCase() + theme.slice(1)} theme applied`);
+                }
+
+                // Re-render charts with new colors
+                setTimeout(() => this.updateCharts(), 100);
+            },
+
+            toggleThemeSwitcher() {
+                document.getElementById('theme-switcher').classList.toggle('active');
+                document.getElementById('theme-overlay').classList.toggle('active');
+            },
+
+            // Navigation
+            showPage(pageName) {
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                // Show selected page
+                document.getElementById(`page-${pageName}`).classList.add('active');
+                
+                // Update nav
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector(`.nav-item[data-page="${pageName}"]`)?.classList.add('active');
+
+                // Update charts if analytics page
+                if (pageName === 'analytics') {
+                    setTimeout(() => this.updateAnalyticsCharts(), 100);
+                }
+            },
+
+            // Dashboard
+            updateDashboard() {
+                const totalBalance = this.data.accounts.reduce((sum, acc) => sum + acc.balance, 0);
+                
+                // Monthly calculations
+                const now = new Date();
+                const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+                
+                const monthlyIncome = this.data.transactions
+                    .filter(t => t.type === 'income' && new Date(t.date) >= monthStart)
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const monthlyExpense = this.data.transactions
+                    .filter(t => t.type === 'expense' && new Date(t.date) >= monthStart)
+                    .reduce((sum, t) => sum + t.amount, 0);
+
+                document.getElementById('total-balance').textContent = this.formatCurrency(totalBalance);
+                document.getElementById('monthly-income').textContent = this.formatCurrency(monthlyIncome);
+                document.getElementById('monthly-expense').textContent = this.formatCurrency(monthlyExpense);
+
+                this.updateCharts();
+            },
+
+            // Accounts
+            renderAccounts() {
+                const container = document.getElementById('accounts-list');
+                container.innerHTML = this.data.accounts.map(acc => `
+                    <div class="account-card" onclick="app.selectAccount('${acc.id}')">
+                        <div class="account-icon ${acc.id}">${acc.icon}</div>
+                        <div class="account-name">${acc.name}</div>
+                        <div class="account-balance">${this.formatCurrency(acc.balance)}</div>
+                    </div>
+                `).join('');
+
+                // Update accounts detail page
+                const detailContainer = document.getElementById('accounts-detail');
+                if (detailContainer) {
+                    detailContainer.innerHTML = this.data.accounts.map(acc => `
+                        <div class="transaction-item">
+                            <div class="transaction-icon" style="background: ${acc.color}20; color: ${acc.color};">
+                                ${acc.icon}
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">${acc.name}</div>
+                                <div class="transaction-meta">Tap to view transactions</div>
+                            </div>
+                            <div class="transaction-amount ${acc.balance >= 0 ? 'income' : 'expense'}">
+                                ${this.formatCurrency(acc.balance)}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            },
+
+            selectAccount(accountId) {
+                document.querySelectorAll('.account-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+                event.currentTarget.classList.add('active');
+            },
+
+            renderAccountSelect() {
+                const select = document.getElementById('transaction-account');
+                select.innerHTML = this.data.accounts.map(acc => `
+                    <option value="${acc.id}">${acc.icon} ${acc.name}</option>
+                `).join('');
+            },
+
+            // Transactions
+            renderTransactions() {
+                const recentContainer = document.getElementById('recent-transactions');
+                const allContainer = document.getElementById('all-transactions');
+                
+                const sorted = [...this.data.transactions].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+
+                // Recent transactions (last 5)
+                const recent = sorted.slice(0, 5);
+                recentContainer.innerHTML = recent.length ? recent.map(t => this.createTransactionHTML(t)).join('') : this.createEmptyState();
+
+                // All transactions with filter
+                this.renderAllTransactions();
+            },
+
+            renderAllTransactions() {
+                const container = document.getElementById('all-transactions');
+                let filtered = [...this.data.transactions].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+
+                // Apply type filter
+                if (this.data.transactionFilter !== 'all') {
+                    filtered = filtered.filter(t => t.type === this.data.transactionFilter);
+                }
+
+                // Apply search filter
+                const search = document.getElementById('transaction-search')?.value.toLowerCase();
+                if (search) {
+                    filtered = filtered.filter(t => 
+                        t.description.toLowerCase().includes(search) ||
+                        t.category.toLowerCase().includes(search)
+                    );
+                }
+
+                // Apply date filter
+                const fromDate = document.getElementById('date-from')?.value;
+                const toDate = document.getElementById('date-to')?.value;
+                if (fromDate) {
+                    filtered = filtered.filter(t => new Date(t.date) >= new Date(fromDate));
+                }
+                if (toDate) {
+                    filtered = filtered.filter(t => new Date(t.date) <= new Date(toDate));
+                }
+
+                container.innerHTML = filtered.length ? filtered.map(t => this.createTransactionHTML(t)).join('') : this.createEmptyState();
+            },
+
+            createTransactionHTML(t) {
+                const category = this.getCategory(t.type, t.category);
+                return `
+                    <div class="transaction-item" onclick="app.deleteTransaction('${t.id}')">
+                        <div class="transaction-icon" style="background: ${t.type === 'income' ? 'var(--income-color)' : 'var(--expense-color)'}20;">
+                            ${category?.icon || '💰'}
+                        </div>
+                        <div class="transaction-details">
+                            <div class="transaction-title">${t.description}</div>
+                            <div class="transaction-meta">
+                                <span>${category?.name || t.category}</span>
+                                <span>•</span>
+                                <span>${this.formatDate(t.date)}</span>
+                            </div>
+                        </div>
+                        <div class="transaction-amount ${t.type}">
+                            ${t.type === 'income' ? '+' : '-'}${this.formatCurrency(t.amount)}
+                        </div>
+                    </div>
+                `;
+            },
+
+            createEmptyState() {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div class="empty-title">No transactions yet</div>
+                        <div class="empty-text">Tap the + button to add your first transaction</div>
+                    </div>
+                `;
+            },
+
+            getCategory(type, categoryId) {
+                return this.data.categories[type]?.find(c => c.id === categoryId);
+            },
+
+            openTransactionModal(type = 'expense') {
+                this.setTransactionType(type);
+                document.getElementById('transaction-modal').classList.add('active');
+                document.getElementById('transaction-date').value = new Date().toISOString().split('T')[0];
+            },
+
+            closeTransactionModal() {
+                document.getElementById('transaction-modal').classList.remove('active');
+                document.getElementById('transaction-form').reset();
+                this.selectedCategory = null;
+                this.renderCategoryGrid();
+            },
+
+            setTransactionType(type) {
+                this.data.transactionType = type;
+                document.querySelectorAll('.type-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`.type-btn.${type}`).classList.add('active');
+                this.renderCategoryGrid();
+            },
+
+            renderCategoryGrid() {
+                const container = document.getElementById('category-grid');
+                const categories = this.data.categories[this.data.transactionType];
+                container.innerHTML = categories.map(cat => `
+                    <div class="category-item ${this.data.selectedCategory === cat.id ? 'active' : ''}" 
+                         onclick="app.selectCategory('${cat.id}')">
+                        <div class="category-icon">${cat.icon}</div>
+                        <div class="category-name">${cat.name}</div>
+                    </div>
+                `).join('');
+            },
+
+            selectCategory(categoryId) {
+                this.data.selectedCategory = categoryId;
+                this.renderCategoryGrid();
+            },
+
+            saveTransaction(e) {
+                e.preventDefault();
+                
+                const amount = parseFloat(document.getElementById('transaction-amount').value);
+                const description = document.getElementById('transaction-desc').value;
+                const accountId = document.getElementById('transaction-account').value;
+                const date = document.getElementById('transaction-date').value;
+                const category = this.data.selectedCategory || (this.data.transactionType === 'income' ? 'salary' : 'other-expense');
+
+                if (!amount || !description) return;
+
+                const transaction = {
+                    id: Date.now().toString(),
+                    type: this.data.transactionType,
+                    amount,
+                    description,
+                    account: accountId,
+                    category,
+                    date
+                };
+
+                this.data.transactions.push(transaction);
+
+                // Update account balance
+                const account = this.data.accounts.find(a => a.id === accountId);
+                if (account) {
+                    if (this.data.transactionType === 'income') {
+                        account.balance += amount;
+                    } else {
+                        account.balance -= amount;
+                    }
+                }
+
+                this.saveData();
+                this.init();
+                this.closeTransactionModal();
+                this.showToast('Transaction saved');
+            },
+
+            deleteTransaction(id) {
+                if (!confirm('Delete this transaction?')) return;
+                
+                const index = this.data.transactions.findIndex(t => t.id === id);
+                if (index > -1) {
+                    const t = this.data.transactions[index];
+                    const account = this.data.accounts.find(a => a.id === t.account);
+                    if (account) {
+                        if (t.type === 'income') {
+                            account.balance -= t.amount;
+                        } else {
+                            account.balance += t.amount;
+                        }
+                    }
+                    this.data.transactions.splice(index, 1);
+                    this.saveData();
+                    this.init();
+                    this.showToast('Transaction deleted');
+                }
+            },
+
+            setTransactionFilter(filter) {
+                this.data.transactionFilter = filter;
+                document.querySelectorAll('.filter-chip').forEach(chip => {
+                    chip.classList.remove('active');
+                });
+                event.target.classList.add('active');
+                this.renderAllTransactions();
+            },
+
+            filterTransactions() {
+                this.renderAllTransactions();
+            },
+
+            setDefaultDates() {
+                const today = new Date();
+                const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+                document.getElementById('date-from').value = firstDay.toISOString().split('T')[0];
+                document.getElementById('date-to').value = today.toISOString().split('T')[0];
+            },
+
+            // Charts
+            initCharts() {
+                this.updateCharts();
+            },
+
+            updateCharts() {
+                this.updateSpendingChart();
+            },
+
+            updateSpendingChart() {
+                const ctx = document.getElementById('spendingChart');
+                if (!ctx) return;
+
+                const expenses = this.data.transactions.filter(t => t.type === 'expense');
+                const categoryTotals = {};
+                
+                expenses.forEach(t => {
+                    categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+                });
+
+                const labels = Object.keys(categoryTotals).map(cat => {
+                    const category = this.getCategory('expense', cat);
+                    return category?.name || cat;
+                });
+                const data = Object.values(categoryTotals);
+
+                if (this.data.charts.spending) {
+                    this.data.charts.spending.destroy();
+                }
+
+                this.data.charts.spending = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: [
+                                '#ef4444', '#f97316', '#f59e0b', '#84cc16', 
+                                '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary'),
+                                    font: { size: 11 },
+                                    boxWidth: 12
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            },
+
+            switchChart(type) {
+                document.querySelectorAll('.chart-tab').forEach(tab => tab.classList.remove('active'));
+                event.target.classList.add('active');
+
+                const ctx = document.getElementById('spendingChart');
+                if (this.data.charts.spending) {
+                    this.data.charts.spending.destroy();
+                }
+
+                if (type === 'bar') {
+                    // Monthly trend
+                    const monthlyData = {};
+                    this.data.transactions.forEach(t => {
+                        const month = t.date.substring(0, 7);
+                        if (!monthlyData[month]) monthlyData[month] = { income: 0, expense: 0 };
+                        monthlyData[month][t.type] += t.amount;
+                    });
+
+                    const months = Object.keys(monthlyData).slice(-6);
+                    
+                    this.data.charts.spending = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: months.map(m => m.substring(5)),
+                            datasets: [
+                                {
+                                    label: 'Income',
+                                    data: months.map(m => monthlyData[m].income),
+                                    backgroundColor: 'var(--income-color)',
+                                    borderRadius: 6
+                                },
+                                {
+                                    label: 'Expense',
+                                    data: months.map(m => monthlyData[m].expense),
+                                    backgroundColor: 'var(--expense-color)',
+                                    borderRadius: 6
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: { color: getComputedStyle(document.body).getPropertyValue('--text-secondary') }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted') },
+                                    grid: { display: false }
+                                },
+                                y: {
+                                    ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted') },
+                                    grid: { color: getComputedStyle(document.body).getPropertyValue('--border-color') }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    this.updateSpendingChart();
+                }
+            },
+
+            updateAnalyticsCharts() {
+                // Update summary cards
+                const income = this.data.transactions
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                const expense = this.data.transactions
+                    .filter(t => t.type === 'expense')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                document.getElementById('analytics-income').textContent = this.formatCurrency(income);
+                document.getElementById('analytics-expense').textContent = this.formatCurrency(expense);
+                document.getElementById('analytics-savings').textContent = this.formatCurrency(income - expense);
+                document.getElementById('analytics-transactions').textContent = this.data.transactions.length;
+
+                // Trend chart
+                const trendCtx = document.getElementById('trendChart');
+                if (trendCtx) {
+                    if (this.data.charts.trend) this.data.charts.trend.destroy();
+
+                    const monthlyData = {};
+                    this.data.transactions.forEach(t => {
+                        const month = t.date.substring(0, 7);
+                        if (!monthlyData[month]) monthlyData[month] = { income: 0, expense: 0 };
+                        monthlyData[month][t.type] += t.amount;
+                    });
+
+                    const months = Object.keys(monthlyData).slice(-6);
+                    
+                    this.data.charts.trend = new Chart(trendCtx, {
+                        type: 'line',
+                        data: {
+                            labels: months.map(m => {
+                                const [year, month] = m.split('-');
+                                return `${month}/${year}`;
+                            }),
+                            datasets: [
+                                {
+                                    label: 'Income',
+                                    data: months.map(m => monthlyData[m].income),
+                                    borderColor: 'var(--income-color)',
+                                    backgroundColor: 'var(--income-color)20',
+                                    fill: true,
+                                    tension: 0.4
+                                },
+                                {
+                                    label: 'Expense',
+                                    data: months.map(m => monthlyData[m].expense),
+                                    borderColor: 'var(--expense-color)',
+                                    backgroundColor: 'var(--expense-color)20',
+                                    fill: true,
+                                    tension: 0.4
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: { color: getComputedStyle(document.body).getPropertyValue('--text-secondary') }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted') },
+                                    grid: { display: false }
+                                },
+                                y: {
+                                    ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted') },
+                                    grid: { color: getComputedStyle(document.body).getPropertyValue('--border-color') }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Category chart
+                const catCtx = document.getElementById('categoryChart');
+                if (catCtx) {
+                    if (this.data.charts.category) this.data.charts.category.destroy();
+
+                    const categoryTotals = {};
+                    this.data.transactions
+                        .filter(t => t.type === 'expense')
+                        .forEach(t => {
+                            categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+                        });
+
+                    const sortedCats = Object.entries(categoryTotals)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 5);
+
+                    this.data.charts.category = new Chart(catCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: sortedCats.map(([cat]) => {
+                                const category = this.getCategory('expense', cat);
+                                return category?.name || cat;
+                            }),
+                            datasets: [{
+                                label: 'Amount',
+                                data: sortedCats.map(([, amount]) => amount),
+                                backgroundColor: 'var(--accent-primary)',
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            indexAxis: 'y',
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted') },
+                                    grid: { color: getComputedStyle(document.body).getPropertyValue('--border-color') }
+                                },
+                                y: {
+                                    ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-secondary') },
+                                    grid: { display: false }
+                                }
+                            }
+                        }
+                    });
+                }
+            },
+
+            // Import/Export
+            showImportModal() {
+                document.getElementById('import-modal').classList.add('active');
+            },
+
+            closeImportModal() {
+                document.getElementById('import-modal').classList.remove('active');
+            },
+
+            // Utilities
+            formatCurrency(amount) {
+                return '₹' + Math.abs(amount).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            },
+
+            formatDate(dateStr) {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short'
+                });
+            },
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+            PWA.init();
+        });
+    </script>
+
+    <!-- ===== PWA INSTALL PROMPT UI ===== -->
+    <div id="pwa-install-prompt" style="
+        display:none;position:fixed;bottom:90px;left:12px;right:12px;
+        background:#1a1a1a;border:1px solid #2a2a2a;border-radius:16px;
+        padding:16px;box-shadow:0 8px 32px rgba(0,0,0,0.6);
+        z-index:9000;animation:slideUp 0.4s ease;max-width:456px;margin:0 auto;
+    ">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div style="width:44px;height:44px;background:#10b981;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">₹</div>
+            <div>
+                <div style="font-weight:700;color:#fff;font-size:0.9375rem;">Install Paisa App</div>
+                <div style="font-size:0.8125rem;color:#a0a0a0;">Home screen pe add karo, offline bhi chalega</div>
+            </div>
+            <button onclick="PWA.dismissInstall()" style="margin-left:auto;background:none;border:none;color:#666;font-size:20px;cursor:pointer;padding:4px;">✕</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button onclick="PWA.dismissInstall()" style="flex:1;padding:10px;background:#2a2a2a;color:#a0a0a0;border:none;border-radius:10px;font-weight:600;cursor:pointer;">Not Now</button>
+            <button onclick="PWA.installApp()" style="flex:2;padding:10px;background:#10b981;color:#000;border:none;border-radius:10px;font-weight:700;cursor:pointer;">📲 Install</button>
+        </div>
+    </div>
+
+    <!-- ===== PWA INSTALL GUIDE MODAL (for local file) ===== -->
+    <div id="pwa-guide-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;align-items:flex-end;justify-content:center;">
+        <div style="background:#1a1a1a;border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:24px 20px 32px;max-height:90vh;overflow-y:auto;">
+            <div style="width:40px;height:4px;background:#333;border-radius:99px;margin:0 auto 20px;"></div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:48px;height:48px;background:#10b981;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">₹</div>
+                <div>
+                    <div style="font-size:1.125rem;font-weight:700;color:#fff;">Install Paisa</div>
+                    <div style="font-size:0.8125rem;color:#a0a0a0;">Home screen pe add karo</div>
+                </div>
+            </div>
+            <div style="background:#2a1a00;border:1px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:16px;font-size:0.8125rem;color:#fbbf24;line-height:1.5;">
+                ⚠️ <strong>Local file limitation:</strong> content:// URL se Chrome auto-install nahi karta.
+            </div>
+            <div style="font-weight:700;color:#fff;margin-bottom:12px;">📱 Install Kaise Karein:</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#222;border-radius:12px;">
+                    <div style="width:26px;height:26px;background:#10b981;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;font-size:0.75rem;flex-shrink:0;">1</div>
+                    <div style="font-size:0.875rem;color:#ccc;line-height:1.5;">File ko <strong style="color:#fff;">Download folder</strong> mein save karo (ya already hai)</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#222;border-radius:12px;">
+                    <div style="width:26px;height:26px;background:#10b981;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;font-size:0.75rem;flex-shrink:0;">2</div>
+                    <div style="font-size:0.875rem;color:#ccc;line-height:1.5;"><strong style="color:#fff;">Files/File Manager</strong> kholo → index.html pe long press → <strong style="color:#fff;">Open with Chrome</strong></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#222;border-radius:12px;">
+                    <div style="width:26px;height:26px;background:#10b981;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;font-size:0.75rem;flex-shrink:0;">3</div>
+                    <div style="font-size:0.875rem;color:#ccc;line-height:1.5;">Chrome mein <strong style="color:#fff;">⋮ menu</strong> tap karo → <strong style="color:#fff;">"Add to Home screen"</strong> → Add</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#0a2a1a;border-radius:12px;border:1px solid #10b981;">
+                    <div style="font-size:1.25rem;flex-shrink:0;">💡</div>
+                    <div style="font-size:0.8125rem;color:#6ee7b7;line-height:1.5;"><strong>Best:</strong> GitHub Pages pe host karo → Chrome automatically install button dikhayega!</div>
+                </div>
+            </div>
+            <button onclick="document.getElementById('pwa-guide-modal').style.display='none'" style="width:100%;padding:14px;background:#10b981;color:#000;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;">Samajh Gaya! ✓</button>
+        </div>
+    </div>
+
+    <script>
+    // ===== PWA MODULE =====
+    const PWA = {
+        deferredPrompt: null,
+
+        init() {
+            this.injectManifest();
+            this.registerServiceWorker();
+            this.addInstallButton();
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                this.deferredPrompt = e;
+                const btn = document.getElementById('pwa-header-btn');
+                if (btn) btn.style.display = 'flex';
+                const dismissed = localStorage.getItem('paisa_install_dismissed');
+                if (!dismissed) setTimeout(() => this.showInstallPrompt(), 3000);
+            });
+
+            window.addEventListener('appinstalled', () => {
+                this.deferredPrompt = null;
+                localStorage.setItem('paisa_install_dismissed', 'true');
+                document.getElementById('pwa-install-prompt').style.display = 'none';
+                const btn = document.getElementById('pwa-header-btn');
+                if (btn) btn.style.display = 'none';
+                app.showToast('Paisa app install ho gaya! 🎉');
+            });
+
+            // Hide install btn if already installed
+            if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+                const btn = document.getElementById('pwa-header-btn');
+                if (btn) btn.style.display = 'none';
+            }
+        },
+
+        injectManifest() {
+            const manifest = {
+                id: '/paisa-finance',
+                name: 'Paisa - Personal Finance',
+                short_name: 'Paisa',
+                description: 'Track income, expenses and manage your money offline.',
+                start_url: './',
+                display: 'standalone',
+                background_color: '#0a0a0a',
+                theme_color: '#10b981',
+                orientation: 'portrait',
+                lang: 'en',
+                categories: ['finance', 'productivity'],
+                icons: [
+                    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230a0a0a'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle' font-family='sans-serif' fill='%2310b981'%3E%E2%82%B9%3C/text%3E%3C/svg%3E", sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230a0a0a'/%3E%3Ctext x='256' y='340' font-size='300' text-anchor='middle' font-family='sans-serif' fill='%2310b981'%3E%E2%82%B9%3C/text%3E%3C/svg%3E", sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ],
+                shortcuts: [
+                    { name: 'Add Expense', short_name: 'Expense', url: './?page=add&type=expense', description: 'Quickly add an expense' },
+                    { name: 'Add Income', short_name: 'Income', url: './?page=add&type=income', description: 'Quickly add income' }
+                ]
+            };
+            const url = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+            let link = document.querySelector('link[rel="manifest"]');
+            if (!link) { link = document.createElement('link'); link.rel = 'manifest'; document.head.appendChild(link); }
+            link.href = url;
+        },
+
+        registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            const swCode = `
+const CACHE = 'paisa-v1';
+const ASSETS = [
+    './',
+    'https://cdn.jsdelivr.net/npm/chart.js',
+    'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap'
+];
+self.addEventListener('install', e => {
+    e.waitUntil(
+        caches.open(CACHE).then(c => {
+            return Promise.allSettled(ASSETS.map(url => c.add(url).catch(() => {})));
+        })
+    );
+    self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+    e.waitUntil(caches.keys().then(keys =>
+        Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ));
+    self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+    if (e.request.method !== 'GET') return;
+    e.respondWith(
+        caches.match(e.request).then(cached => {
+            const fresh = fetch(e.request).then(res => {
+                if (res.ok) {
+                    const clone = res.clone();
+                    caches.open(CACHE).then(c => c.put(e.request, clone));
+                }
+                return res;
+            }).catch(() => null);
+            return cached || fresh || new Response(
+                '<html><body style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0a0a0a;color:#10b981;font-family:sans-serif;flex-direction:column;gap:12px;"><div style="font-size:3rem;">₹</div><h2>Paisa</h2><p style="color:#666;">Aap offline hain. Internet check karo.</p></body></html>',
+                { headers: { 'Content-Type': 'text/html' } }
+            );
+        })
+    );
+});`;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob))
+                .then(reg => {
+                    reg.addEventListener('updatefound', () => {
+                        reg.installing?.addEventListener('statechange', function() {
+                            if (this.state === 'installed' && navigator.serviceWorker.controller) {
+                                app.showToast('Update available! Refresh karo.');
+                            }
+                        });
+                    });
+                })
+                .catch(err => console.log('SW error:', err));
+        },
+
+        addInstallButton() {
+            // Add install icon button to header
+            const headerActions = document.querySelector('.header-actions');
+            if (!headerActions) return;
+            const btn = document.createElement('button');
+            btn.id = 'pwa-header-btn';
+            btn.className = 'icon-btn';
+            btn.title = 'Install App';
+            btn.style.display = 'flex'; // Always visible
+            btn.innerHTML = '📲';
+            btn.addEventListener('click', () => this.handleInstallClick());
+            headerActions.insertBefore(btn, headerActions.firstChild);
+        },
+
+        handleInstallClick() {
+            if (this.deferredPrompt) {
+                this.installApp();
+            } else if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+                app.showToast('Paisa already installed hai! ✅');
+            } else {
+                document.getElementById('pwa-guide-modal').style.display = 'flex';
+            }
+        },
+
+        showInstallPrompt() {
+            document.getElementById('pwa-install-prompt').style.display = 'block';
+        },
+
+        dismissInstall() {
+            document.getElementById('pwa-install-prompt').style.display = 'none';
+            localStorage.setItem('paisa_install_dismissed', 'true');
+        },
+
+        async installApp() {
+            if (!this.deferredPrompt) return;
+            this.deferredPrompt.prompt();
+            const { outcome } = await this.deferredPrompt.userChoice;
+            this.deferredPrompt = null;
+            document.getElementById('pwa-install-prompt').style.display = 'none';
+            if (outcome === 'accepted') localStorage.setItem('paisa_install_dismissed', 'true');
+        }
+    };
+    </script>
+</body>
+</html>
